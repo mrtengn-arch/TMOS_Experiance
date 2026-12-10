@@ -27,10 +27,10 @@
     P.iconC('TIRE_FS', 590, 34, tireCol(f.bar)); P.text('S36', 613, P.tbase('S36', 35), f.bar.toFixed(1), tireCol(f.bar), 0);
     P.textR('S36', 947, P.tbase('S36', 35), r.bar.toFixed(1), tireCol(r.bar), 0); P.iconC('TIRE_RS', 965, 34, tireCol(r.bar));
     var mn = 60 - (Math.floor(S.t / 15) % 59);
-    P.iconC('coffee_44', 748, 32, T.fg);
+    P.iconC('coffee_44', 748, 32, 0xFFFFFF);
     var w = P.tw('S36', '' + mn, 0), tot = w + 8 + P.tw('B20', 'dk', 0), x0 = 790 - tot / 2 + 22;
-    var ex = P.text('S36', x0, P.tbase('S36', 36), '' + mn, T.fg, 0); P.text('B20', ex + 8, P.tbase('S36', 36) , 'dk', T.mute, 0);
-    P.fillRR(758, 56, 44, 3, 1.5, T.line);
+    var ex = P.text('S36', x0, P.tbase('S36', 36), '' + mn, 0xFFFFFF, 0); P.text('B20', ex + 8, P.tbase('S36', 36) , 'dk', 0x9AA3AF, 0);
+    P.fillRR(758, 56, 44, 3, 1.5, 0x4B5563);
   }
   function drawCp(S) {
     T = P.getT(); var c = P.getCtx();
