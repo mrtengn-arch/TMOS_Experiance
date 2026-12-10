@@ -28,7 +28,7 @@ Son güncelleme: 10.12.2026. Kaynak repo: `mrtengn-arch/TMOS_Experiance` (public
 - Repo: `hero.html` (yayın dosyası), bu `WEB_DEMO.md`.
 - Çerçeve: `C:\Users\murat\Projects\M669_new\media\tema_screenshots\Frame.png` (3840×2160 şeffaf; ekran deliği x 993–2863, y 688–1594; kırpılmış 2626×1337 sürüm WebP gömülü, canvas ekranın %14.395/%23.335, genişlik %71.249, yükseklik %64.622).
 - Referans ekranlar: aynı klasörde `01…14_*_3d_*.png`, `Frame.png`.
-- Motor kaynakları (Claude bulut çalışma alanı, kalıcı değil): `tm_engine.js` (Hibrit ana ekran çizimi), `tm_xp.js` (demo ve etkileşim), `assets_hibrit.js` (ikon maskeleri), `build_hero.py`. **Repoya henüz koyulmadı** (bkz. §6).
+- Motor kaynakları repoda `src/`: `tm_engine.js` (Hibrit ana ekran çizimi), `tm_xp.js` (demo ve etkileşim), `assets_hibrit.js` (ikon maskeleri), `fonts_b64.json`, `build_hero.py` (eski v3 derleyici; v4/v5/v6 yükleyici ve çerçeve yaması elle üretildi, derleme betiği yeniden yazılacak), `hero_v2_kaynak.html` (kullanıcının özgün hero CSS'i).
 - Cihaz çizim kaynağı (doğruluk kaynağı): `M669_new\rootfs\extres\tm\` (`tmapp.c`, `tm_hybrid.inc`, `tm_pages.inc`, `tm_ext_theme.inc`, `tools/hibrit/gen_hybrid_assets.py`). **Tahtalardan değil koddan taşınır.** HMAC gizli anahtarı (`tm_secret_masked.h`, `hmac_sha256.c`) buluta çekilmez.
 - Doğrulama: x86 ana bilgisayar önizlemesi (`TM_SKIP_SERVICES=1 TM_THEME=<renk>,<night|day> TM_PREVIEW_SCREEN=home|settings|… TM_DEMO=1`), piksel farkı Hibrit gece ~3.06/255, gündüz ~2.63/255.
 
@@ -38,7 +38,7 @@ Son güncelleme: 10.12.2026. Kaynak repo: `mrtengn-arch/TMOS_Experiance` (public
 - Diğer 6 tema yerleşimi (Enstrüman, Blok, Pusula, Classic, Sport HUD, Kronograf) taşınmadı.
 
 ## 6. Sıradaki işler
-1. Motor kaynaklarını repoya `src/` altına koy, `hero.html` derleme betiğiyle üretilsin (şimdilik tek dosya).
+1. `hero.html`i `src/` kaynaklarından üreten derleme betiğini yeniden yaz (şimdilik v6 elle üretildi).
 2. Sayfa/durum makinesi + dokunma alanları (1560×720 koordinatı, cihazla aynı). Sıra: Ayarlar kart sayfası (3×3) → Tema Seçimi → Renk ve Görünüm (Otomatik/Hep gece/Hep gündüz) → Gece Modu → Kör Nokta (+ara sıra BSD uyarısı). Kamera/Ride Play/Kayıtlar basit sahne, Parlaklık/Ses kaydırıcı (Murat onayı bekliyor).
 3. Hero düğmesi: "Elite'i incele" yerine "Deneyimle", görseli büyüt (hero kodu `hero.html` içinde).
 4. Telefon dikey: "telefonu yatır" ipucu veya büyütme.
