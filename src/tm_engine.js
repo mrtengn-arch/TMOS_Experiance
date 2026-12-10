@@ -40,11 +40,11 @@
     if (night) {
       t.bg = 0x05070A; t.surface = 0x10141A; t.surface2 = 0x181D25; t.fg = 0xFFFFFF; t.mute = 0x9AA4B2; t.line = 0x323B49;
       t.track = 0x232A35; t.dial = 0x0A0D12; t.good = 0x34C759; t.red = 0xFF453A;
-      t.bsdF = [0xFFD60A, 0x34C759, 0xFF453A, 0x5A6472]; t.bsdB = [0x221D04, 0x0A2412, 0x2A0C0A, 0x10141A];
+      t.bsdF = [0xFFD60A, 0x34C759, 0xFF453A, 0x5A6472]; t.bsdT = [0xFFD60A, 0x34C759, 0xFF6B61, 0x8A94A3]; t.bsdB = [0x221D04, 0x0A2412, 0x2A0C0A, 0x10141A];
     } else {
       t.bg = 0xC3C9D1; t.surface = 0xEEF1F4; t.surface2 = 0xE1E5EA; t.fg = 0x07090C; t.mute = 0x3B4451; t.line = 0x8E98A6;
       t.track = 0xC2C9D2; t.dial = 0xE6EAEE; t.good = 0x178A3A; t.red = 0xD42F24;
-      t.bsdF = [0xE0A800, 0x178A3A, 0xC62828, 0xA3ABB6]; t.bsdB = [0xFFF4CC, 0xDDF3E3, 0xFBE0DE, 0xEEF1F4];
+      t.bsdF = [0xE0A800, 0x178A3A, 0xC62828, 0xA3ABB6]; t.bsdT = [0x6E5300, 0x146C2E, 0xB3261E, 0x5B6573]; t.bsdB = [0xFFF4CC, 0xDDF3E3, 0xFBE0DE, 0xEEF1F4];
     }
     var a = (night ? ACC_N : ACC_D)[color % 12];
     t.accent = a[0]; t.accentText = a[1]; t.onAccent = a[2]; t.chip = a[3];
@@ -151,11 +151,11 @@
 
   /* ---------- yazı ---------- */
   var FONTS = {
-    SPD: '600 210px "Saira Condensed"', N100: '600 100px "Saira Condensed"', N52: '600 52px "Saira Condensed"',
+    SPD: '600 210px "Saira Condensed"', N100: '600 100px "Saira Condensed"', N52: '600 52px "Saira Condensed"', N80: '600 80px "Saira Condensed"',
     S44: '700 44px "Saira Condensed"', S36: '600 36px "Saira Condensed"',
     B20: '700 20px Barlow', B26: '700 26px Barlow', B30: '700 30px Barlow', B33: '700 33px Barlow', B38: '700 38px Barlow', B40: '700 40px Barlow'
   };
-  var FSIZE = { SPD: 210, N100: 100, N52: 52, S44: 44, S36: 36, B20: 20, B26: 26, B30: 30, B33: 33, B38: 38, B40: 40 };
+  var FSIZE = { SPD: 210, N100: 100, N80: 80, N52: 52, S44: 44, S36: 36, B20: 20, B26: 26, B30: 30, B33: 33, B38: 38, B40: 40 };
   function tw(f, s, ls) { ctx.font = FONTS[f]; ctx.letterSpacing = (ls || 0) + 'px'; return ctx.measureText(s).width - (ls || 0); }
   function text(f, x, base, s, col, ls) { /* x: sol; dönüş: bitiş x */
     ctx.font = FONTS[f]; ctx.letterSpacing = (ls || 0) + 'px'; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
@@ -372,5 +372,58 @@
     ctx.restore();
   }
 
-  G.TMEngine = { W: W, H: H, renderHome: renderHome, setAssets: setAssets, themeBuild: themeBuild, ACC_NAMES: ACC_NAMES, FONTS: FONTS };
+
+  /* ---------- diğer ekranlar için ortak ilkeller ---------- */
+  function pill(x, y, w, h, r, col) {
+    gradRR(x, y, w, h, r, shade(col, T.night ? 16 : 10), shade(col, -14));
+    if (h >= 12) fillRect(x + r, y + 1, w - 2 * r, 1, 0xFFFFFF, (T.night ? 40 : 90) / 255);
+  }
+  function brand() {
+    var wmE = assets.wordmark; if (!wmE._m) wmE._m = b64(wmE.a);
+    var wx = 1433 - wmE.w, bcy = 61;
+    ctx.drawImage(maskCanvas({ k: 'wordmark', w: wmE.w, h: wmE.h, m: wmE._m }, T.fg), wx, bcy - 21);
+    ctx.drawImage(assets._logoCv, wx - 10 - 50, bcy - 26);
+  }
+  function begin(c, S) {
+    ctx = c; T = themeBuild(S.color, S.night);
+    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, W, H);
+    if (S.round) { rr(0, 0, W, H, S.round); ctx.clip(); }
+    return T;
+  }
+  function overlay(c, S) { ctx = c; T = themeBuild(S.color, S.night); ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); if (S.round) { rr(0, 0, W, H, S.round); ctx.clip(); } return T; }
+  function end() { ctx.restore(); }
+  function bg() { ctx.drawImage(bgLayer(), 0, 0); }
+  /* sayfa başlığı: geri tuşu + başlık + marka (tm_page_head) */
+  function pageHead(title, ls, noBrand) {
+    card(64, 12, 120, 92, 20, T.surface, T.line, 2);
+    iconC('back_48', 124, 58, T.fg);
+    textC('B40', 780, tbase('B40', 58), title, T.fg, ls == null ? 4 : ls);
+    if (!noBrand) brand();
+  }
+  function setCtx(c, t) { ctx = c; T = t; }
+  function pillBtn(x, y, w, h, txt, primary) {
+    card(x, y, w, h, h / 2 > 22 ? 22 : h / 2, primary ? T.accent : T.surface2, primary ? T.accent : T.line, 2);
+    var f = tw('B26', txt, 2) <= w - 28 ? 'B26' : 'B20';
+    textC(f, x + w / 2, tbase(f, y + h / 2), txt, primary ? T.onAccent : T.fg, f === 'B26' ? 2 : 1);
+  }
+  function banner(bx, by, bw, bh, ic, isc, label, val, pct, seg) {
+    var r = bh >= 100 ? 26 : 22;
+    card(bx, by, bw, bh, r, T.surface, T.line, 2);
+    iconCS(ic, bx + 56, by + bh / 2, T.accent, isc);
+    var dvh = bh >= 100 ? 60 : 50; fillRect(bx + 112, by + ((bh - dvh) >> 1), 2, dvh, T.line);
+    var tx = bx + 112 + 28, yl = by + (bh >= 100 ? 44 : 34), yv = by + (bh >= 100 ? 94 : 76);
+    text('B26', tx, yl, label, T.mute, 2);
+    if (seg >= 0) {
+      var e = text('B33', tx, yv, '%', T.accentText, 0); text('N52', e + 4, yv, String(pct), T.fg, 0);
+      var sx0 = bx + 112 + 230, sx1 = bx + bw - 30, gap = 8, sw = Math.floor((sx1 - sx0 - gap * 9) / 10);
+      for (var i = 0; i < 10; i++) { var b2 = sx0 + i * (sw + gap), y2 = by + ((bh - 44) >> 1); if (i < seg) pill(b2, y2, sw, 44, 9, T.accent); else well(b2, y2, sw, 44, 9, T.track); }
+    } else text(tw('B33', val, 0) <= bw - 168 ? 'B33' : 'B26', tx, yv, val, T.fg, 0);
+  }
+  function getT() { return T; }
+  function getCtx() { return ctx; }
+  var P = { setCtx: setCtx, W: W, H: H, begin: begin, overlay: overlay, end: end, bg: bg, pageHead: pageHead, pillBtn: pillBtn, banner: banner, brand: brand, pill: pill, well: well, card: card,
+    fillRR: fillRR, fillRect: fillRect, disc: disc, ringStroke: ringStroke, capsule: capsule, arc: arc, tri: tri, gradRR: gradRR, rr: rr, icon: icon, iconC: iconC, iconCS: iconCS,
+    text: text, textC: textC, textR: textR, tw: tw, tbase: tbase, css: css, shade: shade, mix: mix, lum: lum, getT: getT, getCtx: getCtx, FSIZE: FSIZE };
+
+  G.TMEngine = { P: P, W: W, H: H, renderHome: renderHome, setAssets: setAssets, themeBuild: themeBuild, ACC_NAMES: ACC_NAMES, FONTS: FONTS };
 })(window);
