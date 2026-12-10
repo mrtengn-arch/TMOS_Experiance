@@ -72,8 +72,8 @@
     var txt = o[0][optIdx(S, id)]; return [txt, colFor(txt, t)];
   }
   /* bakım özeti (Bakım sayfası eklenince gerçek veriye bağlanır) */
-  function bakimOn(S) { var n = 0; if (S.bk) for (var i = 0; i < 3; i++) if (S.bk[i].on) n++; return n; }
-  function bakimDue(S) { var n = 0; if (S.bk) for (var i = 0; i < 3; i++) if (S.bk[i].on && S.bk[i].left <= 0) n++; return n; }
+  function bakimOn(S) { return G.TMScreens && G.TMScreens.bakim ? G.TMScreens.bakim.count(S).on : 0; }
+  function bakimDue(S) { return G.TMScreens && G.TMScreens.bakim ? G.TMScreens.bakim.count(S).due : 0; }
 
   /* ---------- ortak çizim ---------- */
   function fillet(x, y, cx, cy, fillc, borc) {

@@ -65,6 +65,7 @@
 
     /* ---------- ana ekran dokunma (cihazdaki hy_home_touch) ---------- */
     function homeTouch(x, y) {
+      if (SC.bakim && SC.bakim.state(S)) { SC.setT(); return SC.bakim.touchAlert(S, x, y, S.t); }
       var dx = x - 520, dy = y - 143;
       if (dx * dx + dy * dy < 62 * 62) { S.mode = (S.mode + 1) % 3; applyMode(); ev.toast(['Görünüm: Otomatik', 'Görünüm: Hep gece', 'Görünüm: Hep gündüz'][S.mode]); return true; }
       if (S.dash === 0) {
@@ -95,10 +96,11 @@
     }
     function drawOverlays() {
       var T2 = P.getT();
+      if (SC.bakim && S.scr === 'home') SC.bakim.drawAlert(S, S.t);
       if (S.scr === 'home' && S.warnSides) SC.drawBsdWarn(S.warnSides, S.warnA);
-      if (S.bar && S.bar.t > 0 && S.scr === 'home') {
+      if (S.bar && S.bar.t > 0 && (S.scr === 'home' || S.scr === 'cp')) {
         var v = S.bar.type === 'bri' ? S.bri : S.vol, seg = Math.min(10, Math.max(0, Math.round(v / 10)));
-        P.banner(380, 14, 800, 110, S.bar.type === 'bri' ? 'sun_56' : 'volume_56', 1.6, S.bar.type === 'bri' ? 'PARLAKLIK' : 'SES', null, v, seg);
+        P.banner(380, S.scr === 'cp' ? 66 : 14, 800, S.scr === 'cp' ? 88 : 110, S.bar.type === 'bri' ? 'sun_56' : 'volume_56', S.scr === 'cp' ? 0.85 : 1.6, S.bar.type === 'bri' ? 'PARLAKLIK' : 'SES', null, v, seg);
       } else if (S.toastT > 0 && S.scr === 'home') P.banner(380, 14, 800, 110, 'check_36', 1.6, 'BİLGİ', S.toast, 0, -1);
     }
     function homeStatic() {
@@ -121,8 +123,11 @@
       var dt = lastNow ? Math.min(0.2, (now - lastNow) / 1000) : 0; lastNow = now;
       var d = new Date();
       S.clock = ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
-      if (S.scr === 'home') tDemo += dt;     /* menülerde demo durur */
+      if (S.scr === 'home' || S.scr === 'cp') tDemo += dt;     /* menülerde demo durur */
       demoState(tDemo, S);
+      if (SC.bakim && S.scr === 'home' && !S.bakimDone && tDemo > 42 && !SC.bakim.state(S)) { S.bakimDone = tDemo; SC.bakim.startAlert(S, tDemo); }
+      if (SC.bakim) SC.bakim.tick(S, tDemo);
+      if (S.bakimDone && tDemo - S.bakimDone > 150) S.bakimDone = 0;
       if (S.scr !== 'home') { S.warnSides = 0; }
       if (S.toastT > 0) S.toastT -= dt;
       if (S.bar && S.bar.t > 0) { S.bar.t -= dt; }
@@ -135,6 +140,7 @@
       P.begin(ctx, S); SC.setT();
       var fn = SC.draw[S.scr];
       if (fn) fn(S); else drawStub({ cam: 'KAMERA', pb: 'KAYITLAR', tpms: 'LASTİK BASINCI' }[S.scr] || 'EKRAN', { cam: 'Kamera önizleme', pb: 'Kayıt izleme', tpms: 'Lastik basıncı ayarları' }[S.scr] || '');
+      if (S.scr === 'cp') drawOverlays();
       P.end();
     }
 
