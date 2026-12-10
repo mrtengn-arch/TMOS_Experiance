@@ -610,6 +610,9 @@ window.TM_ASSETS={"icons":{"gps_40":{"w":40,"h":40,"a":"AAAAAAAAAAAAAAAAAAAAAAAA
         else if (id === 'f_night') ev.go('night');
         else if (id === 'f_bakim') ev.go('bakim');
         else if (id === 'f_pressure') ev.go('tpms');
+        else if (id === 'f_gps_info') ev.go('gps');
+        else if (id === 'f_about') ev.go('about');
+        else if (id === 'f_playback') ev.go('pb');
         else if (OPTS[id] && OPTS[id][0].length > 1) { S.optId = id; ev.go('opt'); }
         else ev.toast(items[idx][1]);
         return true;
@@ -1238,6 +1241,107 @@ window.TM_ASSETS={"icons":{"gps_40":{"w":40,"h":40,"a":"AAAAAAAAAAAAAAAAAAAAAAAA
   SC.extend('tpms', draw, touch);
 })(window);
 ;
+/* Deneyim: GPS Bilgileri sayfası (tm_pages.inc gps_info_draw) ve Hakkında. */
+(function (G) {
+  'use strict';
+  var SC = G.TMScreens, P = G.TMEngine.P, T;
+  var PG_L = 64, PG_R = 1496, IP_Y = 132, IP_H = 480, IP_LW = 440, IP_RX = PG_L + IP_LW + 20, IP_RW = PG_R - IP_RX;
+  var DIR8 = ['K', 'KD', 'D', 'GD', 'G', 'GB', 'B', 'KB'];
+  var SAT = [[17, 36], [19, 35], [22, 34], [5, 33], [26, 31], [11, 30], [32, 29], [23, 27], [9, 19]];
+  function left(title, ic, desc) {
+    P.bg(); P.pageHead(title.toUpperCase(), 3);
+    P.card(PG_L, IP_Y, IP_LW, IP_H, 22, T.surface, T.line, 2);
+    P.well(PG_L + 28, IP_Y + 28, 88, 88, 20, T.chip); P.iconC(ic, PG_L + 72, IP_Y + 72, T.accent);
+    P.text('B33', PG_L + 28, P.tbase('B33', IP_Y + 168), title, T.fg, 0);
+    for (var i = 0; i < desc.length; i++) P.text('B26', PG_L + 28, P.tbase('B26', IP_Y + 216 + i * 38), desc[i], T.mute, 0);
+  }
+  function drawGps(S) {
+    T = P.getT(); left('GPS Bilgileri', 'gps_56', ['Uydu, konum ve hız bilgisi.']);
+    var x = IP_RX, y = IP_Y, w = IP_RW, h = IP_H, amber = T.night ? 0xFFB020 : 0xB87400, t;
+    P.card(x, y, w, h, 22, T.surface, T.line, 2);
+    var spd = Math.round(S.mph ? S.spd * 0.621 : S.spd), ex = P.text('N100', x + 30, P.tbase('N100', y + 88), '' + spd, T.fg, 0);
+    P.text('B26', ex + 10, P.tbase('B26', y + 88), S.mph ? 'MPH' : 'KM/H', T.accentText, 1);
+    P.fillRect(x + 318, y + 28, 2, 112, T.line);
+    var cw = Math.floor((w - 340 - 20) / 3), lb = ['DURUM', 'RAKIM', 'YÖN', 'ENLEM', 'BOYLAM', 'UYDU'];
+    var br = S.hdg, vv = ['GPS Geçerli', Math.round(S.alt) + ' m', Math.round(br) % 360 + '° ' + DIR8[Math.floor((br + 22.5) / 45) % 8], '40.92628', '29.16685', '9'];
+    for (var i = 0; i < 6; i++) {
+      var cx = x + 340 + (i % 3) * cw, cy = y + 22 + Math.floor(i / 3) * 72, f = i === 0 ? 'B26' : 'S36';
+      P.text('B20', cx, P.tbase('B20', cy + 10), lb[i], T.mute, 2); P.text(f, cx, P.tbase(f, cy + 40), vv[i], T.fg, 0);
+    }
+    var cx0 = x + 30, cy0 = y + 170, cw0 = w - 60, ch0 = h - 170 - 24;
+    P.card(cx0, cy0, cw0, ch0, 18, T.bg, T.line, 2);
+    P.text('B20', cx0 + 26, P.tbase('B20', cy0 + 28), 'SİNYAL KALİTESİ (dB-Hz)', T.mute, 2);
+    var n = SAT.length; P.textR('B26', cx0 + cw0 - 26, P.tbase('B26', cy0 + 28), n + ' uydu', n >= 4 ? T.good : amber, 0);
+    var py0 = cy0 + 56, py1 = cy0 + ch0 - 40, ph = py1 - py0, g;
+    for (g = 10; g <= 40; g += 10) {
+      var gy = py1 - g * ph / 50; for (var gx = cx0 + 60; gx < cx0 + cw0 - 20; gx += 14) P.fillRect(gx, gy, 8, 2, T.line);
+      P.text('B20', cx0 + 22, P.tbase('B20', gy), '' + g, T.mute, 0);
+    }
+    P.fillRect(cx0 + 56, py1, cw0 - 56 - 20, 2, T.fg);
+    var slot = Math.floor((cw0 - 56 - 20) / 9);
+    for (i = 0; i < 9; i++) {
+      var bx = cx0 + 56 + i * slot + (slot - 40) / 2, sn = SAT[i][1] + Math.sin(S.t * 0.8 + i * 1.7) * 1.2, bh = Math.max(4, sn / 50 * ph), col = sn >= 30 ? T.good : sn >= 20 ? amber : T.red;
+      P.fillRR(bx, py1 - bh, 40, bh, 6, col);
+      P.textC('B20', bx + 20, P.tbase('B20', py1 - bh - 14), '' + Math.round(sn), T.fg, 0); P.textC('B20', bx + 20, P.tbase('B20', py1 + 22), '' + SAT[i][0], T.mute, 0);
+    }
+  }
+  function drawAbout(S) {
+    T = P.getT(); left('Hakkında', 'surum_56', ['Cihaz ve yazılım bilgisi.']);
+    var x = IP_RX, y = IP_Y, w = IP_RW; P.card(x, y, w, IP_H, 22, T.surface, T.line, 2);
+    var rows = [['MODEL', 'Ride Play Elite'], ['YAZILIM', 'TMOS 4.1.204'], ['AKTİVASYON', 'Etkin'], ['KAMERA', 'Ön + arka'], ['LASTİK SENSÖRÜ', 'Ön ve arka eşleşti'], ['KAYIT', 'SD kart · döngü kayıt']];
+    for (var i = 0; i < rows.length; i++) {
+      var cy = y + 34 + i * 70; P.text('B20', x + 36, P.tbase('B20', cy + 14), rows[i][0], T.mute, 2); P.text('S36', x + 36, P.tbase('S36', cy + 44), rows[i][1], i === 2 ? T.good : T.fg, 0);
+      if (i < rows.length - 1) P.fillRect(x + 28, cy + 66, w - 56, 2, T.line);
+    }
+  }
+  function back(S, x, y, ev) { if (x >= 54 && x <= 194 && y <= 114) ev.back(); return true; }
+  SC.extend('gps', drawGps, back); SC.extend('about', drawAbout, back);
+})(window);
+;
+/* Deneyim: Kamera önizleme ve Kayıtlar (örnek, canlı görüntü yerine çizim). */
+(function (G) {
+  'use strict';
+  var SC = G.TMScreens, P = G.TMEngine.P, T;
+  function road(c, x, y, w, h, t, cam) {
+    var g = c.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, cam ? '#2a3a52' : '#34445c'); g.addColorStop(0.45, '#0e141d'); g.addColorStop(1, '#05070b');
+    c.save(); c.beginPath(); c.rect(x, y, w, h); c.clip(); c.fillStyle = g; c.fillRect(x, y, w, h);
+    var hz = y + h * 0.45, cx = x + w / 2 + Math.sin(t * 0.4) * w * 0.04;
+    c.fillStyle = '#1b2230'; c.beginPath(); c.moveTo(cx - w * 0.02, hz); c.lineTo(cx + w * 0.02, hz); c.lineTo(x + w * 0.95, y + h); c.lineTo(x + w * 0.05, y + h); c.closePath(); c.fill();
+    c.strokeStyle = '#d9dee6'; c.lineWidth = Math.max(2, w * 0.004); c.beginPath(); c.moveTo(cx - w * 0.02, hz); c.lineTo(x + w * 0.05, y + h); c.moveTo(cx + w * 0.02, hz); c.lineTo(x + w * 0.95, y + h); c.stroke();
+    c.strokeStyle = '#f2c14e'; c.setLineDash([h * 0.05, h * 0.06]); c.lineDashOffset = -(t * h * 0.5) % (h * 0.11); c.beginPath(); c.moveTo(cx, hz); c.lineTo(x + w / 2, y + h); c.stroke(); c.setLineDash([]);
+    c.fillStyle = '#10151f'; for (var i = 0; i < 6; i++) { var bx = x + (i * 0.19 + 0.02) * w, bh = h * (0.12 + ((i * 37) % 5) * 0.03); c.fillRect(bx, hz - bh, w * 0.12, bh); }
+    c.restore();
+  }
+  function rec(x, y, t) { var on = Math.floor(t) % 2 === 0; P.fillRR(x, y, 14, 14, 7, on ? 0xFF3B30 : 0x7A1A15); P.text('B26', x + 24, P.tbase('B26', y + 7), 'REC', 0xFFFFFF, 1); }
+  function drawCam(S) {
+    T = P.getT(); var c = P.getCtx();
+    P.fillRect(0, 0, 1560, 720, 0x000000); road(c, 0, 0, 1560, 720, S.t, 1);
+    c.fillStyle = 'rgba(0,0,0,.45)'; c.fillRect(0, 0, 1560, 110);
+    P.card(64, 12, 120, 92, 20, T.surface, T.line, 2); P.iconC('back_48', 124, 58, T.fg);
+    rec(230, 48, S.t); P.textC('B26', 780, P.tbase('B26', 58), 'ÖN KAMERA', 0xFFFFFF, 2);
+    var tm = new Date(); P.textR('B26', 1496, P.tbase('B26', 58), S.clock + ' · ' + Math.round(S.spd) + ' km/h', 0xFFFFFF, 1);
+  }
+  var CLIPS = [['Bugün 18:42', '03:00', 0], ['Bugün 18:39', '03:00', 1], ['Bugün 18:36', '03:00', 2], ['Dün 21:15', '03:00', 3], ['Dün 21:12', '03:00', 4], ['Dün 21:09', '03:00', 5]];
+  function drawPb(S) {
+    T = P.getT(); var c = P.getCtx(); P.bg(); P.pageHead('KAYITLAR', 4);
+    for (var i = 0; i < 6; i++) {
+      var x = 64 + (i % 3) * 484, y = 132 + Math.floor(i / 3) * 250, w = 464, h = 230;
+      P.card(x, y, w, h, 22, T.surface, i === (S.pbSel | 0) ? T.accent : T.line, i === (S.pbSel | 0) ? 4 : 2);
+      c.save(); c.beginPath(); c.roundRect(x + 14, y + 14, w - 28, 140, 14); c.clip(); road(c, x + 14, y + 14, w - 28, 140, i * 3.1, 1); c.restore();
+      P.iconC('camera_44', x + w / 2, y + 84, 0xFFFFFF);
+      P.text('B26', x + 24, P.tbase('B26', y + 188), CLIPS[i][0], T.fg, 0); P.textR('B26', x + w - 24, P.tbase('B26', y + 188), CLIPS[i][1], T.mute, 0);
+    }
+    P.text('B20', 64, 658, 'Örnek kayıtlar · gerçek cihazda SD karttaki video parçaları listelenir', T.mute, 0);
+  }
+  function back(S, x, y, ev) { if (x >= 54 && x <= 194 && y <= 114) { ev.back(); return true; } return true; }
+  function touchPb(S, x, y, ev) {
+    if (x >= 54 && x <= 194 && y <= 114) { ev.back(); return true; }
+    for (var i = 0; i < 6; i++) { var bx = 64 + (i % 3) * 484, by = 132 + Math.floor(i / 3) * 250; if (x >= bx && x <= bx + 464 && y >= by && y <= by + 230) { S.pbSel = i; ev.toast('Oynatma demoda yok'); return true; } }
+    return true;
+  }
+  SC.extend('cam', drawCam, back); SC.extend('pb', drawPb, touchPb);
+})(window);
+;
 /* Deneyim: canlı demo + sahneler (ana ekran, Ayarlar ve alt sayfalar) + parmak imleci. TMEngine, TMScreens ve TM_ASSETS gerekli. */
 (function () {
   'use strict';
@@ -1310,7 +1414,7 @@ window.TM_ASSETS={"icons":{"gps_40":{"w":40,"h":40,"a":"AAAAAAAAAAAAAAAAAAAAAAAA
       if (dx * dx + dy * dy < 62 * 62) { S.mode = (S.mode + 1) % 3; applyMode(); ev.toast(['Görünüm: Otomatik', 'Görünüm: Hep gece', 'Görünüm: Hep gündüz'][S.mode]); return true; }
       if (S.dash === 0) {
         if (x >= 40 && x <= 440 && y >= 100 && y <= 544) { ev.go('tpms'); return true; }
-        if (x >= 1120 && x <= 1520 && y >= 100 && y <= 544) { S.tab = 2; S.page = 0; ev.go('settings'); ev.go('opt'); S.optId = 'f_gps_info'; return true; }
+        if (x >= 1120 && x <= 1520 && y >= 100 && y <= 544) { S.tab = 2; ev.go('gps'); return true; }
         if (x >= 452 && x <= 632 && y >= 490 && y <= 568) { ev.go('settings'); S.tab = 2; ev.go('bsd'); return true; }
         if (y >= 566 && y <= 704) for (var i = 0; i < 6; i++) { var bx = 120 + i * 224; if (x >= bx - 10 && x <= bx + 210) { btn(i); return true; } }
       } else {

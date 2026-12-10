@@ -179,6 +179,9 @@
         else if (id === 'f_night') ev.go('night');
         else if (id === 'f_bakim') ev.go('bakim');
         else if (id === 'f_pressure') ev.go('tpms');
+        else if (id === 'f_gps_info') ev.go('gps');
+        else if (id === 'f_about') ev.go('about');
+        else if (id === 'f_playback') ev.go('pb');
         else if (OPTS[id] && OPTS[id][0].length > 1) { S.optId = id; ev.go('opt'); }
         else ev.toast(items[idx][1]);
         return true;

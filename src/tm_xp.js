@@ -70,7 +70,7 @@
       if (dx * dx + dy * dy < 62 * 62) { S.mode = (S.mode + 1) % 3; applyMode(); ev.toast(['Görünüm: Otomatik', 'Görünüm: Hep gece', 'Görünüm: Hep gündüz'][S.mode]); return true; }
       if (S.dash === 0) {
         if (x >= 40 && x <= 440 && y >= 100 && y <= 544) { ev.go('tpms'); return true; }
-        if (x >= 1120 && x <= 1520 && y >= 100 && y <= 544) { S.tab = 2; S.page = 0; ev.go('settings'); ev.go('opt'); S.optId = 'f_gps_info'; return true; }
+        if (x >= 1120 && x <= 1520 && y >= 100 && y <= 544) { S.tab = 2; ev.go('gps'); return true; }
         if (x >= 452 && x <= 632 && y >= 490 && y <= 568) { ev.go('settings'); S.tab = 2; ev.go('bsd'); return true; }
         if (y >= 566 && y <= 704) for (var i = 0; i < 6; i++) { var bx = 120 + i * 224; if (x >= bx - 10 && x <= bx + 210) { btn(i); return true; } }
       } else {
