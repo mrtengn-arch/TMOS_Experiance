@@ -622,6 +622,17 @@ window.TM_ASSETS={"icons":{"gps_40":{"w":40,"h":40,"a":"AAAAAAAAAAAAAAAAAAAAAAAA
   }
 
   /* ---------- genel seçenek sayfası (tm_pages: sol açıklama, sağ seçenek kartları) ---------- */
+  function optBox(n, k) {
+    var IP_RX = 524, IP_RW = 972, top = 132, height = 480;
+    var cols = n <= 3 ? n : (n === 4 ? 2 : 3);
+    var rows = Math.ceil(n / cols);
+    var gap = rows >= 4 ? 16 : 20;
+    var w = Math.floor((IP_RW - (cols - 1) * 20) / cols);
+    var h = rows === 1 ? Math.min(height, 220) : Math.floor((height - (rows - 1) * gap) / rows);
+    var x = IP_RX + (k % cols) * (w + 20);
+    var y = top + Math.floor(k / cols) * (h + gap);
+    return [x, y, w, h];
+  }
   function drawOpt(S) {
     var id = S.optId, o = OPTS[id]; if (!o) { S.scr = 'settings'; return; }
     P.bg(); P.pageHead(o[2].toUpperCase(), 3);
@@ -631,23 +642,23 @@ window.TM_ASSETS={"icons":{"gps_40":{"w":40,"h":40,"a":"AAAAAAAAAAAAAAAAAAAAAAAA
     if (ic) P.iconC(ic, PG_L + 62, 192, T.accent);
     P.text('B30', PG_L + 24, 290, o[2], T.fg, 0);
     for (var k = 0; k < o[3].length; k++) P.text('B20', PG_L + 24, 336 + k * 30, o[3][k], T.mute, 0);
-    var n = o[0].length, cols = n > 4 ? 2 : 1, rows = Math.ceil(n / cols), x0 = PG_L + 470, w = (PG_R - x0 - (cols - 1) * 20) / cols, h = Math.min(120, (540 - (rows - 1) * 16) / rows);
-    var cur = optIdx(S, id);
+    var n = o[0].length, cur = optIdx(S, id);
     for (var j = 0; j < n; j++) {
-      var cx = x0 + (j % cols) * (w + 20), cy = 130 + Math.floor(j / cols) * (h + 16), sel = j === cur;
+      var b = optBox(n, j), cx = b[0], cy = b[1], w = b[2], h = b[3], sel = j === cur;
       P.card(cx, cy, w, h, 22, sel ? T.accent : T.surface, sel ? T.accent : T.line, 2);
-      P.text('S44', cx + 32, P.tbase('S44', cy + h / 2), o[0][j], sel ? T.onAccent : T.fg, 0);
-      if (sel) P.iconC('check_36', cx + w - 44, cy + h / 2, T.onAccent);
+      var fnt = P.tw('S44', o[0][j], 0) > w - 48 ? 'B30' : 'S44';
+      P.textC(fnt, cx + w / 2, P.tbase(fnt, cy + h / 2), o[0][j], sel ? T.onAccent : T.fg, 0);
+      if (sel) P.iconC('check_36', cx + w - 34, cy + 34, T.onAccent);
     }
     toast(S);
   }
   function touchOpt(S, x, y, ev) {
     if (x >= 54 && x <= 194 && y <= 114) { ev.back(); return true; }
     var id = S.optId, o = OPTS[id]; if (!o) return true;
-    var n = o[0].length, cols = n > 4 ? 2 : 1, rows = Math.ceil(n / cols), x0 = PG_L + 470, w = (PG_R - x0 - (cols - 1) * 20) / cols, h = Math.min(120, (540 - (rows - 1) * 16) / rows);
+    var n = o[0].length;
     for (var j = 0; j < n; j++) {
-      var cx = x0 + (j % cols) * (w + 20), cy = 130 + Math.floor(j / cols) * (h + 16);
-      if (x >= cx && x <= cx + w && y >= cy && y <= cy + h) { S.opt = S.opt || {}; S.opt[id] = j; if (id === 'f_pressure') ev.change(); return true; }
+      var b = optBox(n, j);
+      if (x >= b[0] && x <= b[0] + b[2] && y >= b[1] && y <= b[1] + b[3]) { S.opt = S.opt || {}; S.opt[id] = j; if (id === 'f_pressure') ev.change(); return true; }
     }
     return true;
   }
@@ -1630,6 +1641,63 @@ window.TM_ASSETS={"icons":{"gps_40":{"w":40,"h":40,"a":"AAAAAAAAAAAAAAAAAAAAAAAA
       P.card(1240, 640, 290, 70, 20, T2.surface, T2.line, 2); P.iconC('settings_44', 1290, 675, T2.accent); P.text('B26', 1320, P.tbase('B26', 675), 'AYARLAR', T2.fg, 1);
       drawOverlays(); P.end();
     }
+    var _ac = null;
+    function ac() {
+      if (!_ac) { var C = window.AudioContext || window.webkitAudioContext; if (C) _ac = new C(); }
+      if (_ac && _ac.state === 'suspended') _ac.resume().catch(function () {});
+      return _ac;
+    }
+    function playClick() {
+      if (S.vol <= 0 || (S.opt && S.opt.f_key_tone === 1)) return;
+      var a = ac(); if (!a) return;
+      var t0 = a.currentTime, o = a.createOscillator(), g = a.createGain();
+      o.type = 'triangle'; o.frequency.setValueAtTime(1050, t0); o.frequency.exponentialRampToValueAtTime(480, t0 + 0.018);
+      var v = Math.max(0.02, (S.vol / 100) * 0.16);
+      g.gain.setValueAtTime(v, t0); g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.02);
+      o.connect(g); g.connect(a.destination); o.start(t0); o.stop(t0 + 0.022);
+    }
+    function playStartup() {
+      if (S.vol <= 0) return;
+      var a = ac(); if (!a) return;
+      var t0 = a.currentTime, freqs = [523.25, 783.99, 1174.66], v = (S.vol / 100) * 0.12;
+      for (var i = 0; i < freqs.length; i++) {
+        (function (f, idx) {
+          var o = a.createOscillator(), g = a.createGain(), st = t0 + idx * 0.07;
+          o.type = 'sine'; o.frequency.setValueAtTime(f, st);
+          g.gain.setValueAtTime(0.001, st);
+          g.gain.linearRampToValueAtTime(v / (1 + idx * 0.35), st + 0.04);
+          g.gain.exponentialRampToValueAtTime(0.0008, st + 0.72);
+          o.connect(g); g.connect(a.destination); o.start(st); o.stop(st + 0.75);
+        })(freqs[i], i);
+      }
+    }
+    S.bootT = location.hash === '#tm2-deneyim' ? performance.now() : 0;
+    function startBoot() { S.bootT = performance.now(); ac(); playStartup(); }
+    window.addEventListener('hashchange', function () { if (location.hash === '#tm2-deneyim') startBoot(); });
+    document.addEventListener('click', function (e) { if (e.target && e.target.closest && e.target.closest('a[href="#tm2-deneyim"]')) startBoot(); });
+
+    function drawBoot(now) {
+      if (!S.bootT || S.bootT <= 0) return;
+      var bdt = now - S.bootT;
+      if (bdt >= 1300) { S.bootT = 0; return; }
+      var bgA = bdt < 800 ? 1 : 1 - Math.pow((bdt - 800) / 500, 1.5);
+      var txA = bdt < 280 ? bdt / 280 : (bdt < 800 ? 1 : bgA);
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, Math.min(1, bgA));
+      ctx.fillStyle = '#05070A'; ctx.fillRect(0, 0, 1560, 720);
+      var rg = ctx.createRadialGradient(780, 340, 10, 780, 340, 380);
+      rg.addColorStop(0, 'rgba(34,224,184,0.22)'); rg.addColorStop(1, 'rgba(5,7,10,0)');
+      ctx.fillStyle = rg; ctx.fillRect(0, 0, 1560, 720);
+      ctx.globalAlpha = Math.max(0, Math.min(1, txA));
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.font = '800 112px "Barlow",Inter,system-ui,sans-serif';
+      ctx.fillStyle = '#FFFFFF'; ctx.fillText('TM', 720, 330);
+      ctx.fillStyle = '#22E0B8'; ctx.fillText('OS', 862, 330);
+      ctx.font = '600 22px Inter,system-ui,sans-serif';
+      ctx.fillStyle = '#8E9896'; ctx.fillText('T R I P   M A T E', 780, 412);
+      ctx.restore();
+    }
+
     function frame(now) {
       requestAnimationFrame(frame);
       if (cv.offsetParent === null) return;
@@ -1647,14 +1715,15 @@ window.TM_ASSETS={"icons":{"gps_40":{"w":40,"h":40,"a":"AAAAAAAAAAAAAAAAAAAAAAAA
       if (S.bar && S.bar.t > 0) { S.bar.t -= dt; }
       applyMode();
       if (S.scr === 'home') {
-        if (S.dash === 0) { E.renderHome(ctx, S); P.overlay(ctx, S); drawOverlays(); P.end(); }
-        else homeStatic();
+        if (S.dash === 0) { E.renderHome(ctx, S); P.overlay(ctx, S); drawOverlays(); drawBoot(now); P.end(); }
+        else { homeStatic(); drawBoot(now); }
         return;
       }
       P.begin(ctx, S); SC.setT();
       var fn = SC.draw[S.scr];
       if (fn) fn(S); else drawStub({ cam: 'KAMERA', pb: 'KAYITLAR', tpms: 'LASTİK BASINCI' }[S.scr] || 'EKRAN', { cam: 'Kamera önizleme', pb: 'Kayıt izleme', tpms: 'Lastik basıncı ayarları' }[S.scr] || '');
       if (S.scr === 'cp') drawOverlays();
+      drawBoot(now);
       P.end();
     }
 
@@ -1674,10 +1743,12 @@ window.TM_ASSETS={"icons":{"gps_40":{"w":40,"h":40,"a":"AAAAAAAAAAAAAAAAAAAAAAAA
     root.addEventListener('pointermove', function (e) { if (e.pointerType === 'mouse') { finger.style.opacity = 1; fingerAt(pt(e)); } });
     root.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') finger.style.opacity = 0; });
     root.addEventListener('pointerdown', function (e) {
+      ac();
+      if (S.bootT > 0) { S.bootT = 0; return; }
       var p = pt(e); fingerAt(p); finger.style.opacity = 1; finger.classList.add('press');
       ripple.style.left = p.px + 'px'; ripple.style.top = p.py + 'px';
       ripple.classList.remove('go'); void ripple.offsetWidth; ripple.classList.add('go');
-      if (p.x >= 0 && p.x < 1560 && p.y >= 0 && p.y < 720) { SC.setT(); hit(p.x, p.y); }
+      if (p.x >= 0 && p.x < 1560 && p.y >= 0 && p.y < 720) { SC.setT(); if (hit(p.x, p.y)) playClick(); }
       if (e.pointerType !== 'mouse') { clearTimeout(init._ft); init._ft = setTimeout(function () { finger.style.opacity = 0; }, 650); }
     });
     root.addEventListener('pointerup', function () { finger.classList.remove('press'); });
