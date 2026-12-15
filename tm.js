@@ -1551,6 +1551,8 @@ window.TM_ASSETS={"icons":{"gps_40":{"w":40,"h":40,"a":"AAAAAAAAAAAAAAAAAAAAAAAA
   }
 
   function init(root, opts) {
+    if (!root || root.__tmxpInit) return;
+    root.__tmxpInit = 1;
     opts = opts || {};
     var cv = root.querySelector('canvas'), ctx = cv.getContext('2d');
     SC.setImgBase(opts.imgBase || IMG_BASE);
@@ -1688,7 +1690,7 @@ window.TM_ASSETS={"icons":{"gps_40":{"w":40,"h":40,"a":"AAAAAAAAAAAAAAAAAAAAAAAA
       return bootImg.complete && bootImg.naturalWidth > 0 ? bootImg : null;
     }
     S.bootT = location.hash === '#tm2-deneyim' ? performance.now() : 0;
-    function startBoot() { S.bootT = performance.now(); ac(); playStartup(); }
+    function startBoot() { S.bootT = performance.now(); var n = performance.now(); if (!window.__tmxpBootSnd || n - window.__tmxpBootSnd > 300) { window.__tmxpBootSnd = n; ac(); playStartup(); } }
     window.addEventListener('hashchange', function () { if (location.hash === '#tm2-deneyim') startBoot(); });
     document.addEventListener('click', function (e) { if (e.target && e.target.closest && e.target.closest('a[href="#tm2-deneyim"]')) startBoot(); });
 
@@ -1819,9 +1821,10 @@ window.TM_ASSETS={"icons":{"gps_40":{"w":40,"h":40,"a":"AAAAAAAAAAAAAAAAAAAAAAAA
     requestAnimationFrame(frame);
     return { S: S, go: function (scr) { S.scr = scr; }, ev: ev };
   }
-  window.TMXP = { init: init };
+  function initAll(opts) { var list = document.querySelectorAll('.xp'); for (var i = 0; i < list.length; i++) init(list[i], opts); }
+  window.TMXP = { init: init, initAll: initAll };
 })();
 ;
 (function(){var loads=['600 20px "Saira Condensed"','700 20px "Saira Condensed"','700 20px Barlow'].map(function(f){return document.fonts?document.fonts.load(f):Promise.resolve()});
-Promise.race([Promise.all(loads),new Promise(function(r){setTimeout(r,2500)})]).then(function(){TMEngine.setAssets(TM_ASSETS);TMXP.init(document.querySelector('.xp'),{})});
+Promise.race([Promise.all(loads),new Promise(function(r){setTimeout(r,2500)})]).then(function(){TMEngine.setAssets(TM_ASSETS);TMXP.initAll({})});
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&location.hash==='#tm2-deneyim'){location.hash='tm2-kapat'}})})();
