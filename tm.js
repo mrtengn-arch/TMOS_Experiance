@@ -1149,30 +1149,156 @@ window.TM_ASSETS={"icons":{"gps_40":{"w":40,"h":40,"a":"AAAAAAAAAAAAAAAAAAAAAAAA
     var ex = P.text('S36', x0, P.tbase('S36', 36), '' + mn, 0xFFFFFF, 0); P.text('B20', ex + 8, P.tbase('S36', 36) , 'dk', 0x9AA3AF, 0);
     P.fillRR(758, 56, 44, 3, 1.5, 0x4B5563);
   }
-  var cpImg = null;
-  function getCpImg() {
-    if (cpImg) return cpImg.complete && cpImg.naturalWidth > 0 ? cpImg : null;
-    cpImg = new Image(); cpImg.crossOrigin = 'anonymous';
-    cpImg.src = 'https://raw.githubusercontent.com/mrtengn-arch/TMOS_Experiance/main/img/carplay.webp';
-    return cpImg.complete && cpImg.naturalWidth > 0 ? cpImg : null;
+  function rrPath(c, x, y, w, h, r) {
+    c.beginPath();
+    if (c.roundRect) c.roundRect(x, y, w, h, r);
+    else { c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
   }
   function drawCp(S) {
-    T = P.getT(); var c = P.getCtx(), im = getCpImg();
-    if (im) {
-      c.drawImage(im, 0, 0, 1560, 720);
-    } else {
-      var g = c.createLinearGradient(0, 0, 1560, 720); g.addColorStop(0, '#05070d'); g.addColorStop(1, '#0c1626'); c.fillStyle = g; c.fillRect(0, 0, 1560, 720);
-      var rg = c.createRadialGradient(1100, 520, 10, 1100, 520, 520); rg.addColorStop(0, 'rgba(34,224,184,.14)'); rg.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = rg; c.fillRect(0, 0, 1560, 720);
-      var s = 150, gx = 28, x0 = 780 - (3 * s + 2 * gx) / 2;
-      for (var i = 0; i < 6; i++) { var x = x0 + (i % 3) * (s + gx), y = 200 + Math.floor(i / 3) * 215; appIcon(x, y, s, APPS[i]); P.textC('B20', x + s / 2, P.tbase('B20', y + s + 26), APPS[i][0], 0xDDE3EA, 0); }
-      c.beginPath(); c.arc(1495, 160, 26, 0, 6.3); c.fillStyle = '#d6d9de'; c.fill(); c.lineWidth = 6; c.strokeStyle = '#7b8088'; c.stroke();
+    T = P.getT(); var c = P.getCtx();
+    c.save();
+    /* 1. Zemin */
+    c.fillStyle = '#0B0D11'; c.fillRect(0, 0, 1560, 720);
+
+    /* 2. Sol CarPlay Dock (0..124) */
+    c.fillStyle = '#181B22'; c.fillRect(0, 0, 124, 720);
+    c.fillStyle = '#FFFFFF'; c.font = '700 24px "Barlow",Inter,system-ui,sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.fillText(S.clock && S.clock !== '--:--' ? S.clock : '09:40', 62, 42);
+    for (var b = 0; b < 4; b++) {
+      var bh = 5 + b * 3;
+      c.fillStyle = b < 3 ? '#FFFFFF' : '#525866';
+      rrPath(c, 43 + b * 10, 78 - bh, 6, bh, 2); c.fill();
     }
+    /* Dock Uygulama Ikonlari */
+    rrPath(c, 24, 120, 76, 76, 18); c.fillStyle = '#2B7FFF'; c.fill();
+    c.fillStyle = '#FFFFFF'; c.beginPath(); c.moveTo(62, 138); c.lineTo(80, 176); c.lineTo(62, 167); c.lineTo(44, 176); c.closePath(); c.fill();
+
+    rrPath(c, 24, 214, 76, 76, 18); c.fillStyle = '#FA3E5C'; c.fill();
+    c.strokeStyle = '#FFFFFF'; c.fillStyle = '#FFFFFF'; c.lineWidth = 4.5; c.lineCap = 'round'; c.lineJoin = 'round';
+    c.beginPath(); c.moveTo(54, 264); c.lineTo(54, 238); c.lineTo(74, 234); c.lineTo(74, 260); c.stroke();
+    c.beginPath(); c.arc(49, 265, 5.5, 0, 6.3); c.arc(69, 261, 5.5, 0, 6.3); c.fill();
+
+    rrPath(c, 24, 308, 76, 76, 18); c.fillStyle = '#26C458'; c.fill();
+    c.fillStyle = '#FFFFFF'; c.beginPath();
+    c.moveTo(47, 333); c.quadraticCurveTo(44, 356, 72, 361); c.lineTo(77, 354); c.lineTo(68, 347); c.lineTo(63, 351);
+    c.quadraticCurveTo(56, 348, 53, 341); c.lineTo(57, 336); c.lineTo(51, 329); c.closePath(); c.fill();
+
+    /* Alt 2x2 Izgara Ikonu */
+    c.fillStyle = '#D1D5DB';
+    for (var gi = 0; gi < 4; gi++) {
+      rrPath(c, 42 + (gi % 2) * 22, 636 + Math.floor(gi / 2) * 22, 16, 16, 4); c.fill();
+    }
+
+    /* 3. Orta Navigasyon Harita Karti */
+    c.save();
+    rrPath(c, 136, 14, 890, 692, 24); c.clip();
+    c.fillStyle = '#F2EFE9'; c.fillRect(136, 14, 890, 692);
+    /* Parklar */
+    c.fillStyle = '#CFE4B8';
+    rrPath(c, 170, 250, 200, 140, 18); c.fill();
+    rrPath(c, 640, 60, 260, 170, 20); c.fill();
+    rrPath(c, 830, 320, 170, 190, 18); c.fill();
+    /* Deniz */
+    c.fillStyle = '#B4D6EE';
+    c.beginPath(); c.moveTo(136, 560); c.quadraticCurveTo(420, 520, 640, 585); c.quadraticCurveTo(850, 635, 1026, 575); c.lineTo(1026, 706); c.lineTo(136, 706); c.closePath(); c.fill();
+    /* Beyaz cadde izgarasi */
+    c.strokeStyle = '#FFFFFF'; c.lineWidth = 12; c.lineCap = 'round';
+    var hRoads = [150, 265, 380, 495];
+    for (var ri = 0; ri < hRoads.length; ri++) { c.beginPath(); c.moveTo(136, hRoads[ri]); c.lineTo(1026, hRoads[ri]); c.stroke(); }
+    var vRoads = [260, 395, 520, 660, 770, 910];
+    for (var ci = 0; ci < vRoads.length; ci++) { c.beginPath(); c.moveTo(vRoads[ci], 14); c.lineTo(vRoads[ci], 595); c.stroke(); }
+    /* Sari ana yol yayi */
+    c.strokeStyle = '#F2B84B'; c.lineWidth = 16;
+    c.beginPath(); c.moveTo(620, 14); c.quadraticCurveTo(840, 120, 1026, 250); c.stroke();
+    /* Mavi rota cizgisi */
+    c.strokeStyle = '#2463EB'; c.lineWidth = 16; c.lineCap = 'round'; c.lineJoin = 'round';
+    c.beginPath(); c.moveTo(520, 605); c.lineTo(520, 380); c.lineTo(770, 380); c.lineTo(770, 205); c.stroke();
+    /* Hedef noktasi */
+    c.beginPath(); c.arc(770, 205, 16, 0, 6.3); c.fillStyle = '#FFFFFF'; c.fill();
+    c.beginPath(); c.arc(770, 205, 11, 0, 6.3); c.fillStyle = '#DC2626'; c.fill();
+    /* Baslangic mavi yon oku */
+    c.beginPath(); c.arc(520, 560, 20, 0, 6.3); c.fillStyle = '#FFFFFF'; c.fill();
+    c.beginPath(); c.moveTo(520, 545); c.lineTo(532, 571); c.lineTo(520, 565); c.lineTo(508, 571); c.closePath(); c.fillStyle = '#2463EB'; c.fill();
+
+    /* Sol ust koyu yesil yon tabelasi */
+    c.save(); c.shadowColor = 'rgba(0,0,0,0.35)'; c.shadowBlur = 18; c.shadowOffsetY = 6;
+    rrPath(c, 160, 92, 420, 112, 20); c.fillStyle = '#156E44'; c.fill(); c.restore();
+    /* Saga donus oku */
+    c.strokeStyle = '#FFFFFF'; c.fillStyle = '#FFFFFF'; c.lineWidth = 8; c.lineCap = 'round'; c.lineJoin = 'round';
+    c.beginPath(); c.moveTo(198, 174); c.lineTo(198, 134); c.lineTo(234, 134); c.stroke();
+    c.beginPath(); c.moveTo(224, 120); c.lineTo(244, 134); c.lineTo(224, 148); c.closePath(); c.fill();
+    c.textAlign = 'left'; c.textBaseline = 'alphabetic';
+    c.fillStyle = '#FFFFFF'; c.font = '800 42px "Barlow",Inter,system-ui,sans-serif'; c.fillText('250 m', 268, 146);
+    c.fillStyle = '#D1FAE5'; c.font = '600 22px Inter,system-ui,sans-serif'; c.fillText('Sahil Yolu', 268, 180);
+
+    /* Sag alt koyu ETA kapsulu */
+    rrPath(c, 688, 604, 316, 80, 18); c.fillStyle = '#1A1E26'; c.fill();
+    var eta = [['09:52', 'varış'], ['12 dk', 'süre'], ['8,4 km', 'mesafe']];
+    for (var ei = 0; ei < 3; ei++) {
+      var ex = 688 + 53 + ei * 105;
+      c.textAlign = 'center';
+      c.fillStyle = '#FFFFFF'; c.font = '700 22px "Barlow",Inter,system-ui,sans-serif'; c.fillText(eta[ei][0], ex, 639);
+      c.fillStyle = '#9CA3AF'; c.font = '500 14px Inter,system-ui,sans-serif'; c.fillText(eta[ei][1], ex, 663);
+    }
+    c.restore();
+
+    /* 4. Sag Ust Simdi Caliyor Karti */
+    rrPath(c, 1044, 14, 500, 500, 24); c.fillStyle = '#20242C'; c.fill();
+    var ag = c.createLinearGradient(1076, 46, 1240, 210);
+    ag.addColorStop(0, '#4ECDC4'); ag.addColorStop(1, '#4A4E3B');
+    rrPath(c, 1076, 46, 164, 164, 20); c.fillStyle = ag; c.fill();
+    c.strokeStyle = 'rgba(255,255,255,0.45)'; c.fillStyle = 'rgba(255,255,255,0.45)'; c.lineWidth = 6;
+    c.beginPath(); c.moveTo(1144, 152); c.lineTo(1144, 102); c.lineTo(1180, 95); c.lineTo(1180, 144); c.stroke();
+    c.beginPath(); c.arc(1135, 154, 10, 0, 6.3); c.arc(1171, 147, 10, 0, 6.3); c.fill();
+
+    c.textAlign = 'left'; c.textBaseline = 'alphabetic';
+    c.fillStyle = '#8E98A8'; c.font = '700 16px Inter,system-ui,sans-serif'; c.fillText('ŞİMDİ ÇALIYOR', 1264, 82);
+    c.fillStyle = '#FFFFFF'; c.font = '700 36px Inter,system-ui,sans-serif'; c.fillText('Uzun Yol', 1264, 134);
+    c.fillStyle = '#9CA3AF'; c.font = '500 24px Inter,system-ui,sans-serif'; c.fillText('Sürüş Listesi', 1264, 174);
+
+    /* Ilerleme cubugu */
+    rrPath(c, 1076, 344, 436, 6, 3); c.fillStyle = '#374151'; c.fill();
+    rrPath(c, 1076, 344, 184, 6, 3); c.fillStyle = '#E5E7EB'; c.fill();
+    c.fillStyle = '#9CA3AF'; c.font = '600 18px "Barlow",Inter,system-ui,sans-serif';
+    c.textAlign = 'left'; c.fillText('1:38', 1076, 376);
+    c.textAlign = 'right'; c.fillText('-2:16', 1512, 376);
+
+    /* Oynatma tuslari (y: 434) */
+    c.fillStyle = '#D1D5DB';
+    /* Geri (prev) */
+    c.fillRect(1164, 418, 5, 32);
+    c.beginPath(); c.moveTo(1172, 434); c.lineTo(1198, 418); c.lineTo(1198, 450); c.closePath(); c.fill();
+    /* Orta Duraklat / Oynat */
+    c.fillStyle = '#FFFFFF';
+    if (S.cpPaused) {
+      c.beginPath(); c.moveTo(1280, 412); c.lineTo(1318, 434); c.lineTo(1280, 456); c.closePath(); c.fill();
+    } else {
+      rrPath(c, 1279, 414, 10, 40, 3); c.fill();
+      rrPath(c, 1299, 414, 10, 40, 3); c.fill();
+    }
+    /* Ileri (next) */
+    c.fillStyle = '#D1D5DB';
+    c.beginPath(); c.moveTo(1414, 434); c.lineTo(1388, 418); c.lineTo(1388, 450); c.closePath(); c.fill();
+    c.fillRect(1416, 418, 5, 32);
+
+    /* 5. Sag Alt Sonraki Durak Karti */
+    rrPath(c, 1044, 530, 500, 176, 24); c.fillStyle = '#20242C'; c.fill();
+    c.beginPath(); c.arc(1118, 618, 36, 0, 6.3); c.fillStyle = '#2563EB'; c.fill();
+    c.fillStyle = '#FFFFFF'; c.beginPath(); c.arc(1118, 612, 13, Math.PI, 0); c.lineTo(1118, 638); c.closePath(); c.fill();
+    c.beginPath(); c.arc(1118, 612, 5, 0, 6.3); c.fillStyle = '#2563EB'; c.fill();
+    c.textAlign = 'left';
+    c.fillStyle = '#FFFFFF'; c.font = '700 28px Inter,system-ui,sans-serif'; c.fillText('Sonraki durak', 1178, 608);
+    c.fillStyle = '#9CA3AF'; c.font = '500 22px Inter,system-ui,sans-serif'; c.fillText('Mola yeri · 18 km', 1178, 646);
+
+    c.restore();
+    /* 6. Ustte TM Kokpit Seridi */
     kokpit(S);
   }
   function touchCp(S, x, y, ev) {
     if (x >= 700 && x <= 860 && y <= 70) { S.stack = []; S.scr = 'home'; return true; }
-    var dx = x - 1495, dy = y - 160;
-    if (dx * dx + dy * dy < 50 * 50) { ev.back(); return true; }
+    if (x >= 20 && x <= 104 && y >= 610 && y <= 700) { S.stack = []; S.scr = 'home'; return true; }
+    var dx = x - 1294, dy = y - 434;
+    if (dx * dx + dy * dy < 46 * 46) { S.cpPaused = !S.cpPaused; return true; }
     if (x >= 545 && x <= 1015 && y <= 70) { S.cpTap = !S.cpTap; if (S.cpTap) { S.bri = S.bri >= 100 ? 10 : S.bri + 10; S.bar = { type: 'bri', t: 3 }; S.mode = S.bri <= 40 ? 1 : 2; ev.change(); } else { S.vol = S.vol >= 100 ? 10 : S.vol + 10; S.bar = { type: 'vol', t: 3 }; } return true; }
     return true;
   }
