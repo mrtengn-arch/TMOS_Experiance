@@ -1149,16 +1149,16 @@ window.TM_ASSETS={"icons":{"gps_40":{"w":40,"h":40,"a":"AAAAAAAAAAAAAAAAAAAAAAAA
   }
   function tireCol(b) { return b < 1.8 ? T.red : b < 2.2 ? T.bsdF[0] : T.good; }
   function kokpit(S) {
-    var c = P.getCtx();
-    P.fillRR(545, -40, 470, 104, 34, 0x05070A);
+    var c = P.getCtx(), cx = S.notchX == null ? 780 : S.notchX, dx = cx - 780;
+    P.fillRR(545 + dx, -40, 470, 104, 34, 0x05070A);
     var f = S.tp[0], r = S.tp[1];
-    P.iconC('TIRE_FS', 590, 34, tireCol(f.bar)); P.text('S36', 613, P.tbase('S36', 35), f.bar.toFixed(1), tireCol(f.bar), 0);
-    P.textR('S36', 947, P.tbase('S36', 35), r.bar.toFixed(1), tireCol(r.bar), 0); P.iconC('TIRE_RS', 965, 34, tireCol(r.bar));
+    P.iconC('TIRE_FS', 590 + dx, 34, tireCol(f.bar)); P.text('S36', 613 + dx, P.tbase('S36', 35), f.bar.toFixed(1), tireCol(f.bar), 0);
+    P.textR('S36', 947 + dx, P.tbase('S36', 35), r.bar.toFixed(1), tireCol(r.bar), 0); P.iconC('TIRE_RS', 965 + dx, 34, tireCol(r.bar));
     var mn = 60 - (Math.floor(S.t / 15) % 59);
-    P.iconC('coffee_44', 748, 32, 0xFFFFFF);
-    var w = P.tw('S36', '' + mn, 0), tot = w + 8 + P.tw('B20', 'dk', 0), x0 = 790 - tot / 2 + 22;
+    P.iconC('coffee_44', 748 + dx, 32, 0xFFFFFF);
+    var w = P.tw('S36', '' + mn, 0), tot = w + 8 + P.tw('B20', 'dk', 0), x0 = 790 + dx - tot / 2 + 22;
     var ex = P.text('S36', x0, P.tbase('S36', 36), '' + mn, 0xFFFFFF, 0); P.text('B20', ex + 8, P.tbase('S36', 36) , 'dk', 0x9AA3AF, 0);
-    P.fillRR(758, 56, 44, 3, 1.5, 0x4B5563);
+    P.fillRR(758 + dx, 56, 44, 3, 1.5, 0x4B5563);
   }
   function rrPath(c, x, y, w, h, r) {
     c.beginPath();
@@ -1306,11 +1306,11 @@ window.TM_ASSETS={"icons":{"gps_40":{"w":40,"h":40,"a":"AAAAAAAAAAAAAAAAAAAAAAAA
     kokpit(S);
   }
   function touchCp(S, x, y, ev) {
-    if (x >= 700 && x <= 860 && y <= 70) { S.stack = []; S.scr = 'home'; return true; }
+    var cx = S.notchX == null ? 780 : S.notchX;
+    if (x >= cx - 80 && x <= cx + 80 && y <= 72) { S.stack = []; S.scr = 'home'; return true; }
     if (x >= 20 && x <= 104 && y >= 610 && y <= 700) { S.stack = []; S.scr = 'home'; return true; }
     var dx = x - 1294, dy = y - 434;
     if (dx * dx + dy * dy < 46 * 46) { S.cpPaused = !S.cpPaused; return true; }
-    if (x >= 545 && x <= 1015 && y <= 70) { S.cpTap = !S.cpTap; if (S.cpTap) { S.bri = S.bri >= 100 ? 10 : S.bri + 10; S.bar = { type: 'bri', t: 3 }; S.mode = S.bri <= 40 ? 1 : 2; ev.change(); } else { S.vol = S.vol >= 100 ? 10 : S.vol + 10; S.bar = { type: 'vol', t: 3 }; } return true; }
     return true;
   }
   SC.extend('cp', drawCp, touchCp);
@@ -1561,7 +1561,7 @@ window.TM_ASSETS={"icons":{"gps_40":{"w":40,"h":40,"a":"AAAAAAAAAAAAAAAAAAAAAAAA
       /* sahne durumu */
       scr: 'home', stack: [], tab: 0, page: 0, layout: 0, dash: 0, dashsel: 0, mirror: false, opt: {}, optId: null,
       bsdSpeed: 5, bsdDraw: true, bsdNotice: true, bsdSens: 1, nightStart: 1200, nightEnd: 360, nightBri: 50,
-      bri: 80, vol: 60, bar: null, toast: '', toastT: 0, warnSides: 0, warnA: 0
+      bri: 80, vol: 60, notchX: 780, notchDrag: null, bar: null, toast: '', toastT: 0, warnSides: 0, warnA: 0
     };
     var finger = root.querySelector('.xp-finger'), ripple = root.querySelector('.xp-ripple');
     var tDemo = 0, last = 0, lastNow = 0;
@@ -1656,7 +1656,7 @@ window.TM_ASSETS={"icons":{"gps_40":{"w":40,"h":40,"a":"AAAAAAAAAAAAAAAAAAAAAAAA
       g.gain.setValueAtTime(v, t0); g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.02);
       o.connect(g); g.connect(a.destination); o.start(t0); o.stop(t0 + 0.022);
     }
-    function playStartup() {
+    function playStartupFallback() {
       if (S.vol <= 0) return;
       var a = ac(); if (!a) return;
       var t0 = a.currentTime, freqs = [523.25, 783.99, 1174.66], v = (S.vol / 100) * 0.12;
@@ -1671,6 +1671,22 @@ window.TM_ASSETS={"icons":{"gps_40":{"w":40,"h":40,"a":"AAAAAAAAAAAAAAAAAAAAAAAA
         })(freqs[i], i);
       }
     }
+    function playStartup() {
+      if (S.vol <= 0) return;
+      try {
+        var a = new Audio((opts.imgBase || IMG_BASE) + 'startup.wav');
+        a.volume = Math.max(0.25, Math.min(1, (S.vol || 80) / 100));
+        var p = a.play();
+        if (p && p.catch) p.catch(function () { playStartupFallback(); });
+      } catch (e) { playStartupFallback(); }
+    }
+    var bootImg = null;
+    function getBootImg() {
+      if (bootImg) return bootImg.complete && bootImg.naturalWidth > 0 ? bootImg : null;
+      bootImg = new Image(); bootImg.crossOrigin = 'anonymous';
+      bootImg.src = (opts.imgBase || IMG_BASE) + 'boot_logo.png';
+      return bootImg.complete && bootImg.naturalWidth > 0 ? bootImg : null;
+    }
     S.bootT = location.hash === '#tm2-deneyim' ? performance.now() : 0;
     function startBoot() { S.bootT = performance.now(); ac(); playStartup(); }
     window.addEventListener('hashchange', function () { if (location.hash === '#tm2-deneyim') startBoot(); });
@@ -1679,22 +1695,46 @@ window.TM_ASSETS={"icons":{"gps_40":{"w":40,"h":40,"a":"AAAAAAAAAAAAAAAAAAAAAAAA
     function drawBoot(now) {
       if (!S.bootT || S.bootT <= 0) return;
       var bdt = now - S.bootT;
-      if (bdt >= 1300) { S.bootT = 0; return; }
-      var bgA = bdt < 800 ? 1 : 1 - Math.pow((bdt - 800) / 500, 1.5);
-      var txA = bdt < 280 ? bdt / 280 : (bdt < 800 ? 1 : bgA);
+      if (bdt >= 1600) { S.bootT = 0; return; }
+      var bgA = bdt < 1050 ? 1 : 1 - Math.pow((bdt - 1050) / 550, 1.5);
+      var txA = bdt < 350 ? bdt / 350 : (bdt < 1050 ? 1 : bgA);
       ctx.save();
       ctx.globalAlpha = Math.max(0, Math.min(1, bgA));
-      ctx.fillStyle = '#05070A'; ctx.fillRect(0, 0, 1560, 720);
-      var rg = ctx.createRadialGradient(780, 340, 10, 780, 340, 380);
-      rg.addColorStop(0, 'rgba(34,224,184,0.22)'); rg.addColorStop(1, 'rgba(5,7,10,0)');
-      ctx.fillStyle = rg; ctx.fillRect(0, 0, 1560, 720);
+      ctx.fillStyle = '#000000'; ctx.fillRect(0, 0, 1560, 720);
       ctx.globalAlpha = Math.max(0, Math.min(1, txA));
-      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.font = '800 112px "Barlow",Inter,system-ui,sans-serif';
-      ctx.fillStyle = '#FFFFFF'; ctx.fillText('TM', 720, 330);
-      ctx.fillStyle = '#22E0B8'; ctx.fillText('OS', 862, 330);
-      ctx.font = '600 22px Inter,system-ui,sans-serif';
-      ctx.fillStyle = '#8E9896'; ctx.fillText('T R I P   M A T E', 780, 412);
+      var bi = getBootImg();
+      if (bi) {
+        var sc = Math.min(720 / bi.naturalWidth, 260 / bi.naturalHeight);
+        var bw = bi.naturalWidth * sc, bh = bi.naturalHeight * sc;
+        ctx.drawImage(bi, 780 - bw / 2, 360 - bh / 2, bw, bh);
+      } else {
+        /* Katlanmis 2 panelli harita amblemi (sol) + Trip Mate / enjoy the way (sag) */
+        var ex = 430, ey = 285;
+        /* Sol panel ustu (#9ED089) + alti (#1F5C5E) */
+        ctx.beginPath(); ctx.moveTo(ex, ey + 26); ctx.lineTo(ex + 92, ey); ctx.lineTo(ex + 92, ey + 78); ctx.lineTo(ex, ey + 104); ctx.closePath();
+        ctx.fillStyle = '#9ED089'; ctx.fill();
+        ctx.beginPath(); ctx.moveTo(ex, ey + 104); ctx.lineTo(ex + 92, ey + 78); ctx.lineTo(ex + 92, ey + 144); ctx.lineTo(ex, ey + 170); ctx.closePath();
+        ctx.fillStyle = '#1F5C5E'; ctx.fill();
+        /* Sag panel (#193F4A) */
+        ctx.beginPath(); ctx.moveTo(ex + 92, ey); ctx.lineTo(ex + 184, ey + 26); ctx.lineTo(ex + 184, ey + 170); ctx.lineTo(ex + 92, ey + 144); ctx.closePath();
+        ctx.fillStyle = '#193F4A'; ctx.fill();
+        /* Beyaz S-yol */
+        ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 13; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+        ctx.beginPath(); ctx.moveTo(ex + 22, ey + 110); ctx.bezierCurveTo(ex + 74, ey + 66, ex + 106, ey + 124, ex + 152, ey + 64); ctx.stroke();
+        /* Kirmizi konum ignesi (#E54836 / #C73226) + icinde kucuk siyah kare */
+        var px = ex + 154, py = ey + 24;
+        ctx.beginPath(); ctx.arc(px, py, 24, Math.PI * 0.85, Math.PI * 2.15); ctx.lineTo(px, py + 42); ctx.closePath();
+        ctx.fillStyle = '#E54836'; ctx.fill();
+        ctx.beginPath(); ctx.arc(px, py, 24, -Math.PI * 0.5, Math.PI * 0.15); ctx.lineTo(px, py + 42); ctx.closePath();
+        ctx.fillStyle = '#C73226'; ctx.fill();
+        ctx.fillStyle = '#111111'; ctx.fillRect(px - 6, py - 6, 12, 12);
+        /* Sagda Trip Mate + enjoy the way */
+        ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+        ctx.fillStyle = '#FFFFFF'; ctx.font = '700 84px Inter,system-ui,sans-serif';
+        ctx.fillText('Trip Mate', 656, 372);
+        ctx.fillStyle = '#7DA87B'; ctx.font = '500 32px Inter,system-ui,sans-serif';
+        ctx.fillText('enjoy the way', 762, 424);
+      }
       ctx.restore();
     }
 
@@ -1740,18 +1780,41 @@ window.TM_ASSETS={"icons":{"gps_40":{"w":40,"h":40,"a":"AAAAAAAAAAAAAAAAAAAAAAAA
       if (x >= 54 && x <= 194 && y <= 114) { ev.back(); return true; }   /* bilinmeyen sahne: geri */
       return false;
     }
-    root.addEventListener('pointermove', function (e) { if (e.pointerType === 'mouse') { finger.style.opacity = 1; fingerAt(pt(e)); } });
-    root.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') finger.style.opacity = 0; });
+    root.addEventListener('pointermove', function (e) {
+      var p = pt(e);
+      if (e.pointerType === 'mouse') { finger.style.opacity = 1; fingerAt(p); }
+      if (S.notchDrag) {
+        if (Math.abs(p.x - S.notchDrag.sx) > 8) S.notchDrag.moved = true;
+        S.notchX = Math.max(235, Math.min(1325, S.notchDrag.ox + (p.x - S.notchDrag.sx)));
+      }
+    });
+    root.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') finger.style.opacity = 0; S.notchDrag = null; });
     root.addEventListener('pointerdown', function (e) {
       ac();
       if (S.bootT > 0) { S.bootT = 0; return; }
       var p = pt(e); fingerAt(p); finger.style.opacity = 1; finger.classList.add('press');
       ripple.style.left = p.px + 'px'; ripple.style.top = p.py + 'px';
       ripple.classList.remove('go'); void ripple.offsetWidth; ripple.classList.add('go');
+      if (S.scr === 'cp') {
+        var cx = S.notchX == null ? 780 : S.notchX;
+        if (p.x >= cx - 235 && p.x <= cx + 235 && p.y <= 72) {
+          S.notchDrag = { sx: p.x, ox: cx, moved: false };
+          return;
+        }
+      }
       if (p.x >= 0 && p.x < 1560 && p.y >= 0 && p.y < 720) { SC.setT(); if (hit(p.x, p.y)) playClick(); }
       if (e.pointerType !== 'mouse') { clearTimeout(init._ft); init._ft = setTimeout(function () { finger.style.opacity = 0; }, 650); }
     });
-    root.addEventListener('pointerup', function () { finger.classList.remove('press'); });
+    root.addEventListener('pointerup', function (e) {
+      finger.classList.remove('press');
+      if (S.notchDrag) {
+        var p = pt(e), cx = S.notchX == null ? 780 : S.notchX;
+        if (!S.notchDrag.moved && p.x >= cx - 80 && p.x <= cx + 80 && p.y <= 72) {
+          playClick(); S.stack = []; S.scr = 'home';
+        }
+        S.notchDrag = null;
+      }
+    });
 
     requestAnimationFrame(frame);
     return { S: S, go: function (scr) { S.scr = scr; }, ev: ev };
