@@ -1149,19 +1149,31 @@ window.TM_ASSETS={"icons":{"gps_40":{"w":40,"h":40,"a":"AAAAAAAAAAAAAAAAAAAAAAAA
     var ex = P.text('S36', x0, P.tbase('S36', 36), '' + mn, 0xFFFFFF, 0); P.text('B20', ex + 8, P.tbase('S36', 36) , 'dk', 0x9AA3AF, 0);
     P.fillRR(758, 56, 44, 3, 1.5, 0x4B5563);
   }
+  var cpImg = null;
+  function getCpImg() {
+    if (cpImg) return cpImg.complete && cpImg.naturalWidth > 0 ? cpImg : null;
+    cpImg = new Image(); cpImg.crossOrigin = 'anonymous';
+    cpImg.src = 'https://raw.githubusercontent.com/mrtengn-arch/TMOS_Experiance/main/img/carplay.webp';
+    return cpImg.complete && cpImg.naturalWidth > 0 ? cpImg : null;
+  }
   function drawCp(S) {
-    T = P.getT(); var c = P.getCtx();
-    var g = c.createLinearGradient(0, 0, 1560, 720); g.addColorStop(0, '#05070d'); g.addColorStop(1, '#0c1626'); c.fillStyle = g; c.fillRect(0, 0, 1560, 720);
-    var rg = c.createRadialGradient(1100, 520, 10, 1100, 520, 520); rg.addColorStop(0, 'rgba(34,224,184,.14)'); rg.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = rg; c.fillRect(0, 0, 1560, 720);
-    var s = 150, gx = 28, x0 = 780 - (3 * s + 2 * gx) / 2;
-    for (var i = 0; i < 6; i++) { var x = x0 + (i % 3) * (s + gx), y = 200 + Math.floor(i / 3) * 215; appIcon(x, y, s, APPS[i]); P.textC('B20', x + s / 2, P.tbase('B20', y + s + 26), APPS[i][0], 0xDDE3EA, 0); }
-    c.beginPath(); c.arc(1495, 160, 26, 0, 6.3); c.fillStyle = '#d6d9de'; c.fill(); c.lineWidth = 6; c.strokeStyle = '#7b8088'; c.stroke();
+    T = P.getT(); var c = P.getCtx(), im = getCpImg();
+    if (im) {
+      c.drawImage(im, 0, 0, 1560, 720);
+    } else {
+      var g = c.createLinearGradient(0, 0, 1560, 720); g.addColorStop(0, '#05070d'); g.addColorStop(1, '#0c1626'); c.fillStyle = g; c.fillRect(0, 0, 1560, 720);
+      var rg = c.createRadialGradient(1100, 520, 10, 1100, 520, 520); rg.addColorStop(0, 'rgba(34,224,184,.14)'); rg.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = rg; c.fillRect(0, 0, 1560, 720);
+      var s = 150, gx = 28, x0 = 780 - (3 * s + 2 * gx) / 2;
+      for (var i = 0; i < 6; i++) { var x = x0 + (i % 3) * (s + gx), y = 200 + Math.floor(i / 3) * 215; appIcon(x, y, s, APPS[i]); P.textC('B20', x + s / 2, P.tbase('B20', y + s + 26), APPS[i][0], 0xDDE3EA, 0); }
+      c.beginPath(); c.arc(1495, 160, 26, 0, 6.3); c.fillStyle = '#d6d9de'; c.fill(); c.lineWidth = 6; c.strokeStyle = '#7b8088'; c.stroke();
+    }
     kokpit(S);
   }
   function touchCp(S, x, y, ev) {
+    if (x >= 700 && x <= 860 && y <= 70) { S.stack = []; S.scr = 'home'; return true; }
     var dx = x - 1495, dy = y - 160;
     if (dx * dx + dy * dy < 50 * 50) { ev.back(); return true; }
-    if (x >= 545 && x <= 1015 && y <= 70) { S.cpTap = !S.cpTap; if (S.cpTap) { S.bri = S.bri >= 100 ? 10 : S.bri + 10; S.bar = { type: 'bri', t: 3 }; } else { S.vol = S.vol >= 100 ? 10 : S.vol + 10; S.bar = { type: 'vol', t: 3 }; } return true; }
+    if (x >= 545 && x <= 1015 && y <= 70) { S.cpTap = !S.cpTap; if (S.cpTap) { S.bri = S.bri >= 100 ? 10 : S.bri + 10; S.bar = { type: 'bri', t: 3 }; S.mode = S.bri <= 40 ? 1 : 2; ev.change(); } else { S.vol = S.vol >= 100 ? 10 : S.vol + 10; S.bar = { type: 'vol', t: 3 }; } return true; }
     return true;
   }
   SC.extend('cp', drawCp, touchCp);
@@ -1420,6 +1432,7 @@ window.TM_ASSETS={"icons":{"gps_40":{"w":40,"h":40,"a":"AAAAAAAAAAAAAAAAAAAAAAAA
     function inNightWindow() { var d = new Date(), m = d.getHours() * 60 + d.getMinutes(); return S.nightStart > S.nightEnd ? (m >= S.nightStart || m < S.nightEnd) : (m >= S.nightStart && m < S.nightEnd); }
     function applyMode() {
       S.night = S.mode === 1 ? true : S.mode === 2 ? false : inNightWindow();
+      if (S.bri <= 40) S.night = true;
       S.psi = S.opt.f_pressure === 1; S.mph = S.opt.f_speed_unit === 1;
       S.bsdState = SC.bsdState(S);
     }
@@ -1455,7 +1468,7 @@ window.TM_ASSETS={"icons":{"gps_40":{"w":40,"h":40,"a":"AAAAAAAAAAAAAAAAAAAAAAAA
     }
     function btn(i) {
       if (i === 0) ev.go('cam');
-      else if (i === 1) { S.bri = S.bri >= 100 ? 10 : S.bri + 10; S.bar = { type: 'bri', t: 3 }; }
+      else if (i === 1) { S.bri = S.bri >= 100 ? 10 : S.bri + 10; S.bar = { type: 'bri', t: 3 }; S.mode = S.bri <= 40 ? 1 : 2; applyMode(); }
       else if (i === 2) { S.vol = S.vol >= 100 ? 10 : S.vol + 10; S.bar = { type: 'vol', t: 3 }; }
       else if (i === 3) ev.go('cp');
       else if (i === 4) ev.go('pb');
