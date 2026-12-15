@@ -867,18 +867,49 @@ window.TM_ASSETS={"icons":{"gps_40":{"w":40,"h":40,"a":"AAAAAAAAAAAAAAAAAAAAAAAA
     if (y >= BSD.botY && y <= BSD.botY + BSD.botH && S.bsdSpeed !== 0) for (i = 0; i < 3; i++) { bx = bsdSnX(i); if (x >= bx && x <= bx + BSD.snW) { S.bsdSens = i; return true; } }
     return true;
   }
-  /* kör nokta uyarısı: ekran kenarlarında kırmızı şerit (hy_bsd_warn); sides: 1 sol, 2 sağ, 4 arka */
+  /* kör nokta uyarısı: ekran kenarlarında yuvarlatılmış kırmızı bar (hy_bsd_warn / bsd_shape); sides: 1 sol, 2 sağ, 4 arka */
+  function bsdIc(name) {
+    var k = 'bsd_' + name;
+    if (imgs[k]) return imgs[k].complete && imgs[k].naturalWidth ? imgs[k] : null;
+    var im = new Image(); im.crossOrigin = 'anonymous'; im.src = imgBase + name; imgs[k] = im;
+    return im.complete && im.naturalWidth ? im : null;
+  }
   function drawBsdWarn(sides, a) {
-    var c = P.getCtx(), W = 1560, H = 720; if (a <= 0) return;
+    var c = P.getCtx(), W = 1560, H = 720, BSD_SIDE_W = 108, BSD_SIDE_R = 90, BSD_BOT_H = 90, BSD_BOT_R = 77;
+    if (a <= 0) return;
+    var dark = P.getT().night ? 78 : 40;
     c.save(); c.globalAlpha = Math.min(1, a);
-    function edge(x0, y0, x1, y1, rx, ry, rw, rh) {
+    function grad(x0, y0, x1, y1) {
       var g = c.createLinearGradient(x0, y0, x1, y1);
-      g.addColorStop(0, 'rgba(255,0,0,0.92)'); g.addColorStop(0.55, 'rgba(120,0,0,0.38)'); g.addColorStop(1, 'rgba(60,0,0,0)');
-      c.fillStyle = g; c.fillRect(rx, ry, rw, rh);
+      for (var i = 0; i <= 4; i++) {
+        var t = i * 0.25, aStop = 1 - 0.68 * t, rCol = Math.round(255 * (1 - (dark / 255) * t * Math.sqrt(t)));
+        g.addColorStop(t, 'rgba(' + rCol + ',0,0,' + aStop.toFixed(3) + ')');
+      }
+      return g;
     }
-    if (sides & 1) { edge(0, 0, 108, 0, 0, 0, 108, H); P.iconC('bsd_warn_56', 62, H / 2, 0xFFD60A); }
-    if (sides & 2) { edge(W, 0, W - 108, 0, W - 108, 0, 108, H); P.iconC('bsd_warn_56', W - 62, H / 2, 0xFFD60A); }
-    if (sides & 4) { edge(0, H, 0, H - 90, 108, H - 90, W - 216, 90); P.iconC('bsd_warn_56', W / 2, H - 40, 0xFFD60A); }
+    function rrect(x, y, w, h, r) {
+      c.beginPath();
+      if (c.roundRect) c.roundRect(x, y, w, h, r);
+      else { c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
+    }
+    if (sides & 1) {
+      c.save(); rrect(-BSD_SIDE_W, 0, BSD_SIDE_W * 2, H, BSD_SIDE_R); c.clip();
+      c.fillStyle = grad(0, 0, BSD_SIDE_W, 0); c.fillRect(0, 0, BSD_SIDE_W, H); c.restore();
+      var il = bsdIc('bsd_ic_left.png');
+      if (il) c.drawImage(il, 36, H / 2 - 186 / 2, 62, 186); else P.iconC('bsd_warn_56', 62, H / 2, 0xFFD60A);
+    }
+    if (sides & 2) {
+      c.save(); rrect(W - BSD_SIDE_W, 0, BSD_SIDE_W * 2, H, BSD_SIDE_R); c.clip();
+      c.fillStyle = grad(W, 0, W - BSD_SIDE_W, 0); c.fillRect(W - BSD_SIDE_W, 0, BSD_SIDE_W, H); c.restore();
+      var ir = bsdIc('bsd_ic_right.png');
+      if (ir) c.drawImage(ir, W - 36 - 62, H / 2 - 186 / 2, 62, 186); else P.iconC('bsd_warn_56', W - 62, H / 2, 0xFFD60A);
+    }
+    if (sides & 4) {
+      c.save(); rrect(BSD_SIDE_W, H - BSD_BOT_H, W - BSD_SIDE_W * 2, BSD_BOT_H * 2, BSD_BOT_R); c.clip();
+      c.fillStyle = grad(0, H, 0, H - BSD_BOT_H); c.fillRect(BSD_SIDE_W, H - BSD_BOT_H, W - BSD_SIDE_W * 2, BSD_BOT_H); c.restore();
+      var ib = bsdIc('bsd_ic_bottom.png');
+      if (ib) c.drawImage(ib, W / 2 - 126 / 2, H - BSD_BOT_H / 2 - 58 / 2 + 4, 126, 58); else P.iconC('bsd_warn_56', W / 2, H - 40, 0xFFD60A);
+    }
     c.restore();
   }
 
@@ -1490,8 +1521,8 @@ window.TM_ASSETS={"icons":{"gps_40":{"w":40,"h":40,"a":"AAAAAAAAAAAAAAAAAAAAAAAA
 
     /* ---------- dokunma / fare ---------- */
     function pt(e) {
-      var r = cv.getBoundingClientRect(), x = (e.clientX - r.left) * (cv.width / r.width), y = (e.clientY - r.top) * (cv.height / r.height);
-      return { x: x, y: y, px: e.clientX - r.left, py: e.clientY - r.top };
+      var r = cv.getBoundingClientRect(), rr = root.getBoundingClientRect(), x = (e.clientX - r.left) * (cv.width / r.width), y = (e.clientY - r.top) * (cv.height / r.height);
+      return { x: x, y: y, px: e.clientX - rr.left, py: e.clientY - rr.top };
     }
     function fingerAt(p) { finger.style.transform = 'translate(' + (p.px - 8) + 'px,' + (p.py - 4) + 'px)'; }
     function hit(x, y) {
