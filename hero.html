@@ -9,9 +9,9 @@
 
 /* ===== Modal (CSS-only, :target) - .tm2 disinda, kardes eleman ===== */
 .tm2m{position:fixed;inset:0;z-index:99999;display:none;background:#05070aec;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);font-family:Inter,system-ui,sans-serif;color:#eef1f0;overflow:auto;-webkit-overflow-scrolling:touch}
-.tm2m:target{display:block}
+.tm2m:target,.tm2m.tm2-open{display:flex!important;align-items:center;justify-content:center;z-index:999999}
 .tm2m *{box-sizing:border-box}
-html:has(.tm2m:target),body:has(.tm2m:target){overflow:hidden!important}
+html:has(.tm2m:target),body:has(.tm2m:target),html:has(.tm2m.tm2-open),body:has(.tm2m.tm2-open){overflow:hidden!important}
 .tm2m-bg{position:fixed;inset:0;display:block;z-index:0;cursor:default}
 .tm2m-box{position:relative;z-index:1;width:min(1300px,98vw);margin:4vh auto;padding:22px 22px 18px;border:0;border-radius:12px;background:transparent;box-shadow:none}
 .tm2m a.tm2m-x{position:absolute;top:10px;right:10px;z-index:6;width:42px;height:42px;display:flex;align-items:center;justify-content:center;border:1px solid #ffffff26;border-radius:50%;background:#101313;color:#eef1f0!important;text-decoration:none!important;font-size:20px;line-height:1}
@@ -28,7 +28,7 @@ html:has(.tm2m:target),body:has(.tm2m:target){overflow:hidden!important}
 .xp-ripple{position:absolute;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;border:2px solid #22e0b8;pointer-events:none;opacity:0;z-index:4}
 .xp-ripple.go{animation:xpr .55s ease-out}
 @keyframes xpr{0%{opacity:.9;transform:scale(.6)}100%{opacity:0;transform:scale(5.5)}}
-@media(max-width:899px){.tm2m-box{width:100%;margin:0;min-height:100%;border:0;border-radius:0;padding:58px 8px 20px}.tm2m-head{margin:0 54px 10px 4px}}
+@media(max-width:899px){.tm2m-box{width:100%;margin:0;border:0;border-radius:0;padding:58px 8px 20px}.tm2m-head{margin:0 54px 10px 4px}.xp{max-width:96vw;max-height:85vh}}
 </style>
 <div class="tm2" lang="tr"><div class="tm2-p"><i></i><i></i></div><div class="tm2-in"><div><p class="tm2-k">RIDE PLAY ELITE · 2027 · ÇOK YAKINDA</p><h1 class="tm2-h">Elite bir deneyime <em>hazır mısınız?</em></h1><p class="tm2-l">Trip Mate'in kendi yazdığı işletim sistemi TMOS ile yola çıkın. Güvenliği önce koyan yeni arayüz, 7+ tema, 12 vurgu rengi, gündüz ve gece modu.</p><div class="tm2-bt"><a class="tm2-b tm2-g" href="/ride-play-serisi">Ride Play serisi</a></div></div><div class="tm2-o"><div class="tm2-gl"></div><div class="tm2-c"><span>7+ TEMA</span><span>12 VURGU RENGİ</span><span>GÜNDÜZ / GECE MODU</span><span>GPS + PUSULA</span><span>TPMS HEP AKTİF</span></div><a class="tm2-try-btn" href="#tm2-deneyim"><span class="tm2-live-dot"></span>TMOS'u Canlı Deneyimle →</a><img class="tm2-d" src="https://cdn.myikas.com/images/b3083441-f931-46b8-be72-f3fee9139d5b/c5008a77-f5a0-483b-9690-cf400d938bb2/image_1080.webp" alt="Ride Play Elite ekranında TMOS gece ve gündüz görünümü"><div class="tm2-c tm2-bot"><span>MOLA HATIRLATICI</span><span>KÖR NOKTA UYARISI</span><span>SÜRÜŞ İSTATİSTİKLERİ</span><span>Wi-Fi VE TELEFONLA GÜNCELLEME</span><span>UYGULAMASIZ VİDEO AKTARIMI</span></div></div><div class="tm2-s"><div><small>TEMA</small><b>7+ tema · 12 renk</b></div><div><small>MOD</small><b>Gündüz + gece</b></div><div><small>SEKTÖRDE İLK</small><b>TPMS hep aktif</b></div><div><small>GÜVENLİK</small><b>Kör nokta uyarısı</b></div></div></div></div>
 
