@@ -1821,7 +1821,47 @@ window.TM_ASSETS={"icons":{"gps_40":{"w":40,"h":40,"a":"AAAAAAAAAAAAAAAAAAAAAAAA
     requestAnimationFrame(frame);
     return { S: S, go: function (scr) { S.scr = scr; }, ev: ev };
   }
-  function initAll(opts) { var list = document.querySelectorAll('.xp'); for (var i = 0; i < list.length; i++) init(list[i], opts); }
+  function ensureSingleModal() {
+    var ms = document.querySelectorAll('.tm2m');
+    if (!ms.length) return null;
+    var m = ms[0];
+    if (m.parentElement !== document.body) document.body.appendChild(m);
+    for (var i = 1; i < ms.length; i++) {
+      if (ms[i].parentNode) ms[i].parentNode.removeChild(ms[i]);
+    }
+    if (!window.__tmxpModalBound) {
+      window.__tmxpModalBound = 1;
+      var openModal = function () {
+        var mod = document.querySelector('.tm2m');
+        if (!mod) return;
+        mod.classList.add('tm2-open');
+        if (location.hash !== '#tm2-deneyim') try { history.replaceState(null, '', '#tm2-deneyim'); } catch (e) { location.hash = 'tm2-deneyim'; }
+      };
+      var closeModal = function () {
+        var mod = document.querySelector('.tm2m');
+        if (mod) mod.classList.remove('tm2-open');
+        if (location.hash === '#tm2-deneyim') try { history.replaceState(null, '', '#tm2-kapat'); } catch (e) { location.hash = 'tm2-kapat'; }
+      };
+      document.addEventListener('click', function (e) {
+        var t = e.target && e.target.closest ? e.target : null;
+        if (!t) return;
+        if (t.closest('a[href="#tm2-deneyim"]')) { e.preventDefault(); openModal(); return; }
+        if (t.closest('.tm2m-x, .tm2m-bg, a[href="#tm2-kapat"]')) { e.preventDefault(); closeModal(); }
+      });
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeModal(); });
+      window.addEventListener('hashchange', function () {
+        if (location.hash === '#tm2-deneyim') openModal();
+        else closeModal();
+      });
+      if (location.hash === '#tm2-deneyim') openModal();
+    }
+    return m;
+  }
+  function initAll(opts) {
+    ensureSingleModal();
+    var list = document.querySelectorAll('.xp');
+    for (var i = 0; i < list.length; i++) init(list[i], opts);
+  }
   window.TMXP = { init: init, initAll: initAll };
 })();
 ;
