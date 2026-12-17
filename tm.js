@@ -1821,11 +1821,26 @@ window.TM_ASSETS={"icons":{"gps_40":{"w":40,"h":40,"a":"AAAAAAAAAAAAAAAAAAAAAAAA
     requestAnimationFrame(frame);
     return { S: S, go: function (scr) { S.scr = scr; }, ev: ev };
   }
+  function cleanupOrphanModal() {
+    if (!document.querySelector('.tm2')) {
+      var list = document.querySelectorAll('.tm2m');
+      for (var i = 0; i < list.length; i++) {
+        list[i].classList.remove('tm2-open');
+        list[i].style.display = 'none';
+        if (list[i].parentNode) list[i].parentNode.removeChild(list[i]);
+      }
+    }
+  }
   function ensureSingleModal() {
+    if (!document.querySelector('.tm2')) { cleanupOrphanModal(); return null; }
     var ms = document.querySelectorAll('.tm2m');
     if (!ms.length) return null;
     var m = ms[0];
     if (m.parentElement !== document.body) document.body.appendChild(m);
+    if (location.hash !== '#tm2-deneyim') {
+      m.classList.remove('tm2-open');
+      m.style.display = 'none';
+    }
     for (var i = 1; i < ms.length; i++) {
       if (ms[i].parentNode) ms[i].parentNode.removeChild(ms[i]);
     }
@@ -1834,12 +1849,16 @@ window.TM_ASSETS={"icons":{"gps_40":{"w":40,"h":40,"a":"AAAAAAAAAAAAAAAAAAAAAAAA
       var openModal = function () {
         var mod = document.querySelector('.tm2m');
         if (!mod) return;
+        mod.style.display = 'flex';
         mod.classList.add('tm2-open');
         if (location.hash !== '#tm2-deneyim') try { history.replaceState(null, '', '#tm2-deneyim'); } catch (e) { location.hash = 'tm2-deneyim'; }
       };
       var closeModal = function () {
         var mod = document.querySelector('.tm2m');
-        if (mod) mod.classList.remove('tm2-open');
+        if (mod) {
+          mod.classList.remove('tm2-open');
+          mod.style.display = 'none';
+        }
         if (location.hash === '#tm2-deneyim') try { history.replaceState(null, '', '#tm2-kapat'); } catch (e) { location.hash = 'tm2-kapat'; }
       };
       document.addEventListener('click', function (e) {
@@ -1850,9 +1869,20 @@ window.TM_ASSETS={"icons":{"gps_40":{"w":40,"h":40,"a":"AAAAAAAAAAAAAAAAAAAAAAAA
       });
       document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeModal(); });
       window.addEventListener('hashchange', function () {
+        cleanupOrphanModal();
         if (location.hash === '#tm2-deneyim') openModal();
         else closeModal();
       });
+      window.addEventListener('popstate', function () { setTimeout(cleanupOrphanModal, 50); });
+      if (history.pushState) {
+        var _ps = history.pushState;
+        history.pushState = function () { var r = _ps.apply(this, arguments); setTimeout(cleanupOrphanModal, 50); return r; };
+      }
+      if (history.replaceState) {
+        var _rs = history.replaceState;
+        history.replaceState = function () { var r = _rs.apply(this, arguments); setTimeout(cleanupOrphanModal, 50); return r; };
+      }
+      setInterval(cleanupOrphanModal, 400);
       if (location.hash === '#tm2-deneyim') openModal();
     }
     return m;
